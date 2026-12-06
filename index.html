@@ -178,7 +178,6 @@ svg.fig .lb{fill:var(--muted);font-size:11px}
     <li><strong>Fortschritt sehen.</strong> „Letztes Mal“ zeigt deine letzte Einheit. Ein grüner Hinweis „Ziel erreicht“ heißt: Beim nächsten Mal das Gewicht leicht erhöhen.</li>
     <li><strong>Plan anpassen.</strong> Oben auf „Plan“ tippen. Für jeden Tag Gym, Laufen oder Ruhetag wählen, Übungen hinzufügen, sortieren oder entfernen und Sätze und Wiederholungen ändern. Am Ende „Plan speichern“.</li>
     <li><strong>Eigene Übungen.</strong> Im Plan bei „Übung hinzufügen“ → „+ Eigene Übung“. Sie sind nur für dich sichtbar. Bearbeiten (✎) und teilen kannst du sie im Plan ganz unten.</li>
-    <li><strong>Entlastungswoche.</strong> Jede 8. Woche ist automatisch leichter (weniger Sätze, kürzere Läufe), damit sich der Körper erholt. Den Start des Zyklus kannst du im Zahnrad festlegen.</li>
   </ol>
   <p><strong>Tipp:</strong> Im Browser über „Teilen → Zum Home-Bildschirm“ kannst du die Seite wie eine App öffnen.</p>
   <div class="row"><button id="helpClose" class="pri">Los geht's</button></div>
@@ -188,9 +187,9 @@ svg.fig .lb{fill:var(--muted);font-size:11px}
   <h2>Einstellungen</h2>
   <p id="cfgWho"></p>
   <button type="button" id="cfgHelp" class="btn" style="width:100%">Anleitung anzeigen</button>
-  <label for="cfgStart">Planstart (für den 8-Wochen-Zyklus)</label>
+  <label for="cfgStart">Planstart (für die Wochenzählung)</label>
   <input id="cfgStart" type="date">
-  <p>Leer lassen: Der Zyklus startet mit deinem ersten Eintrag. Woche 8 ist jeweils die Entlastungswoche.</p>
+  <p>Leer lassen: Die Zählung startet mit deinem ersten Eintrag.</p>
   <div class="row">
     <button id="cfgTest">Verbindung testen</button>
     <button id="cfgLogout">Abmelden</button>
@@ -272,7 +271,6 @@ const DAYNAMES = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag
 const DAYSHORT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 const ORDER = [1,2,3,4,5,6,0];
 const GROUPS = ['Beine','Rücken','Brust','Schulter','Arme','Core','Griff'];
-const CYCLE = 8; // jede 8. Woche ist Entlastungswoche
 const WARM = '1–2 leichte Aufwärmsätze vorher';
 
 /* ===================== Übungsdatenbank (mit Grafik) =====================
@@ -739,8 +737,8 @@ const draftKey = () => 'tt_draft_' + ((Store.session() || {}).user || 'local') +
 function weekInfo(){
   const start = Store.cfg().start || STATE.first || curDate;
   const diff = Math.round((mondayOf(curDate) - mondayOf(start)) / (7*864e5));
-  const w = Math.max(0, diff) + 1, inCycle = ((w - 1) % CYCLE) + 1;
-  return {w, inCycle, deload: inCycle === CYCLE};
+  const w = Math.max(0, diff) + 1;
+  return {w, deload: false}; // keine Entlastungswoche mehr
 }
 
 /* Effektive Vorgaben einer Übung (Plan-Eintrag, Stufe, Entlastung) */
@@ -780,7 +778,7 @@ function renderDays(){
   $('#dayTitle').textContent = VIEW === 'plan' ? 'Plan bearbeiten' : DAYNAMES[curDay] + ': ' + (dayPlan(curDay).title || '');
   $('#date').value = curDate;
   const wk = weekInfo();
-  $('#weekline').innerHTML = `Trainingswoche ${wk.w} · Zyklus ${wk.inCycle}/${CYCLE}` + (wk.deload ? ' · <b>Entlastungswoche</b>' : ` · Entlastung in ${CYCLE - wk.inCycle} ${CYCLE - wk.inCycle === 1 ? 'Woche' : 'Wochen'}`);
+  $('#weekline').innerHTML = `Trainingswoche ${wk.w}`;
   const m = Store.mode();
   $('#mode').innerHTML = m === 'remote' ? 'Angemeldet als <strong>' + esc(Store.session().user) + '</strong>' : m === 'login' ? 'Nicht angemeldet' : '<b>Testmodus</b>: speichert nur auf diesem Gerät';
   $('#openPlan').textContent = VIEW === 'plan' ? 'Zurück' : 'Plan';
